@@ -1,0 +1,75 @@
+metadata:
+  title: "Multi-Segment Podcast Experiment"
+  output_dir: "output/"
+
+segments:
+  - id: "show_intro"
+    type: "opener"
+    music: "assets/music/main_theme_full.wav"
+    duration: 10000
+
+  - id: "host_intro"
+    persona: "human_host"
+    text: "Welcome to the show! Let's jump right into today's top stories."
+    output_file: "01_host_intro.wav"
+
+  # NEWS SEGMENT
+  - id: "segment_news_intro"
+    type: "segment_intro"
+    segment: "news_bulletin"
+    duration: 3000  # Let the music play for 3 seconds first
+
+  - id: "news_headline_1"
+    persona: "news_anchor"
+    segment: "news_bulletin"  # This voice now inherits segment processing
+    text: "Breaking news from the capital tonight..."
+    output_file: "02_news_1.wav"
+
+  - id: "news_details_1"
+    persona: "news_anchor"
+    segment: "news_bulletin"
+    text: "Officials have announced new measures to address the situation..."
+    output_file: "03_news_2.wav"
+
+  # TRANSITION TO TECH
+  - id: "transition_news_to_tech"
+    type: "transition"
+    from_segment: "news_bulletin"
+    to_segment: "tech_talk"
+    duration: 2000
+
+  # TECHNOLOGY SEGMENT  
+  - id: "segment_tech_intro"
+    type: "segment_intro"
+    segment: "tech_talk"
+    duration: 2500
+
+  - id: "tech_story_1"
+    persona: "field_reporter"
+    segment: "tech_talk"  # Field reporter gets tech segment processing
+    text: "In technology news, a breakthrough in quantum computing was announced..."
+    output_file: "04_tech_1.wav"
+
+  - id: "tech_story_2"
+    persona: "field_reporter"
+    segment: "tech_talk"
+    text: "The new system demonstrates unprecedented processing capabilities..."
+    output_file: "05_tech_2.wav"
+
+  # CULTURE SEGMENT
+  - id: "segment_culture_intro"
+    type: "segment_intro"
+    segment: "culture_corner"
+    duration: 3500
+
+  - id: "culture_story"
+    persona: "human_host"  # Host gets culture segment processing
+    segment: "culture_corner"
+    text: "Now let's shift gears to some exciting cultural developments..."
+    output_file: "06_culture_1.wav"
+
+  - id: "show_outro"
+    type: "closer"
+    music: "assets/music/outro_theme.wav"
+    duration: 8000
+    

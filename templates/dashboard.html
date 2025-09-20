@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Podcast Production Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .dashboard { max-width: 1000px; margin: 0 auto; }
+        .card { 
+            background: white; padding: 20px; margin: 15px 0; 
+            border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); }
+        .nav { background: #2c3e50; color: white; padding: 15px; border-radius: 8px; }
+        .nav a { color: white; text-decoration: none; margin: 0 15px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="nav">
+            <h1>Podcast Production Studio</h1>
+            <a href="#vocal">Vocal Personas</a>
+            <a href="#segments">Segment Identities</a>
+            <a href="#script">Episode Script</a>
+            <a href="#generate">Generate YAML</a>
+        </div>
+
+        <div class="card" onclick="location.href='vocal_personas.html'">
+            <h2>🎤 Vocal Personas</h2>
+            <p>Define voice characteristics for each host and AI voice</p>
+        </div>
+
+        <div class="card" onclick="location.href='segment_identities.html'">
+            <h2>🎵 Segment Identities</h2>
+            <p>Create sonic branding for different show segments</p>
+        </div>
+
+        <div class="card" onclick="location.href='episode_script.html'">
+            <h2>📝 Episode Script</h2>
+            <p>Build your episode structure with segment timing</p>
+        </div>
+
+        <div class="card" onclick="location.href='generate_config.html'">
+            <h2>⚙️ Generate Configuration</h2>
+            <p>Export all settings as YAML files for processing</p>
+        </div>
+    </div>
+</body>
+</html>

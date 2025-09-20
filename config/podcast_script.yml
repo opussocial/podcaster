@@ -1,0 +1,56 @@
+metadata:
+  title: "Dual Voice Podcast Experiment"
+  output_dir: "output/"
+
+segments: 
+  - id: "intro_sting"
+    type: "jingle"
+    file: "assets/music/main_theme.wav"
+    duration: 5000  # ms
+
+  - id: "host_intro"
+    persona: "human_host"
+    text: |
+      <break time="800ms"/>
+      <prosody rate="0.9" volume="loud">Hey everyone, welcome to the show!</prosody>
+      <break time="500ms"/>I'm your host, and today I've got a special AI co-host joining us.
+    pan: -0.2  # Override default slightly
+    output_file: "01_host_intro.wav"
+
+  - id: "ai_intro"
+    persona: "news_anchor" 
+    text: |
+      <break time="300ms"/>
+      <prosody rate="1.0" pitch="high">Thank you for the introduction!</prosody>
+      <break time="400ms"/>I am ready to deliver today's news with precision and clarity.
+    pan: 0.1  # Override default slightly
+    output_file: "02_ai_intro.wav"
+
+  - id: "host_question"
+    persona: "human_host"
+    text: |
+      So, tell our audience what's happening in the world of technology today.
+    output_file: "03_host_question.wav"
+
+  - id: "ai_news_report"
+    persona: "news_anchor"
+    text: |
+      <break time="200ms"/>
+      Certainly. In technology news today, researchers announced a breakthrough in neural networks.
+      <break time="600ms"/>The new architecture shows remarkable improvements in natural language understanding.
+    output_file: "04_ai_news.wav"
+
+  - id: "field_report"
+    persona: "field_reporter"
+    text: |
+      <break time="300ms"/>
+      This is your field reporter coming to you live from the digital frontier.
+      <break time="400ms"/>The excitement here is palpable as developers test the new systems.
+    output_file: "05_field_report.wav"
+
+  - id: "host_close"
+    persona: "human_host"
+    text: |
+      Amazing stuff! Thanks to both our AI correspondents for those reports.
+      <break time="400ms"/>That's all the time we have for today.
+    output_file: "06_host_close.wav"

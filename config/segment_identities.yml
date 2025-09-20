@@ -1,0 +1,122 @@
+segments:
+  # News Segment - Authoritative, urgent
+  news_bulletin:
+    music:
+      file: "assets/music/news_theme_tense.wav"
+      gain: -18
+      characteristics: ["staccato strings", "pulsing synths", "urgent tempo"]
+    soundscape:
+      file: "assets/ambience/newsroom_busy.wav"
+      gain: -32
+      loop: true
+    transition_in:
+      file: "assets/sfx/news_impact.wav"
+      gain: -10
+      placement: "pre-segment"  # 500ms before segment start
+    transition_out:
+      file: "assets/sfx/news_swipe.wav"
+      gain: -12
+      placement: "post-segment"  # 200ms after segment end
+    processing:
+      eq: "bright_urgent"
+      compression: "aggressive"
+      filter_automation:
+        - { time: "start", type: "lpf", freq: 2000, duration: 300 }
+        - { time: "end", type: "hpf", freq: 800, duration: 500 }
+
+  # Technology Segment - Futuristic, digital
+  tech_talk:
+    music:
+      file: "assets/music/tech_glitchy.wav"
+      gain: -20
+      characteristics: ["glitch effects", "digital artifacts", "synth arpeggios"]
+    soundscape:
+      file: "assets/ambience/server_room.wav"
+      gain: -35
+      loop: true
+    transition_in:
+      file: "assets/sfx/tech_rise.wav"
+      gain: -8
+      placement: "pre-segment"
+    transition_out:
+      file: "assets/sfx/tech_down.wav"
+      gain: -10
+      placement: "post-segment"
+    processing:
+      eq: "crisp_digital"
+      bitcrusher: 
+        amount: 4
+        mix: 0.15
+      stereo_effect: "haas_widening"
+
+  # Culture Segment - Warm, organic
+  culture_corner:
+    music:
+      file: "assets/music/culture_warm.wav"
+      gain: -16
+      characteristics: ["acoustic guitar", "warm pads", "organic textures"]
+    soundscape:
+      file: "assets/ambience/cafe_light.wav"
+      gain: -30
+      loop: true
+    transition_in:
+      file: "assets/sfx/culture_bell.wav"
+      gain: -6
+      placement: "pre-segment"
+    transition_out:
+      file: "assets/sfx/culture_chime.wav"
+      gain: -8
+      placement: "post-segment"
+    processing:
+      eq: "warm_analog"
+      reverb: "medium_room"
+      saturation: "tape_warmth"
+
+  # Sports Segment - Energetic, dynamic
+  sports_update:
+    music:
+      file: "assets/music/sports_energetic.wav"
+      gain: -14
+      characteristics: ["driving rhythm", "brass stabs", "energetic drums"]
+    soundscape:
+      file: "assets/ambience/stadium_crowd.wav"
+      gain: -28
+      loop: true
+    transition_in:
+      file: "assets/sfx/sports_whistle.wav"
+      gain: -4
+      placement: "pre-segment"
+    transition_out:
+      file: "assets/sfx/sports_cheer.wav"
+      gain: -6
+      placement: "post-segment"
+    processing:
+      eq: "punchy_midrange"
+      compression: "pumping"
+      automation: "volume_swells"
+
+# Audio processing presets for segments
+processing_presets:
+  eq:
+    bright_urgent:
+      - { freq: 3000, gain: +3, q: 1.0 }
+      - { freq: 8000, gain: +2, q: 2.0 }
+    crisp_digital:
+      - { freq: 5000, gain: +4, q: 1.5 }
+      - { freq: 200, gain: -2, q: 1.0 }
+    warm_analog:
+      - { freq: 120, gain: +2, q: 0.8 }
+      - { freq: 8000, gain: -3, q: 1.0 }
+    punchy_midrange:
+      - { freq: 800, gain: +4, q: 2.0 }
+      - { freq: 5000, gain: +2, q: 1.5 }
+
+  compression:
+    aggressive:
+      threshold: -15, ratio: 6:1, attack: 5, release: 100
+    pumping:
+      threshold: -12, ratio: 4:1, attack: 20, release: 200
+
+  reverb:
+    medium_room:
+      size: 0.6, decay: 1.2, mix: 0.25

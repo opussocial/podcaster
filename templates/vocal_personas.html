@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocal Personas Builder</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; }
+        .persona { border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        .add-btn { background: #27ae60; margin-top: 15px; }
+        .remove-btn { background: #e74c3c; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Vocal Personas Builder</h1>
+        <p>Define the sonic characteristics of each voice in your podcast</p>
+
+        <div id="personas-container">
+            <div class="persona">
+                <h3>Persona #1</h3>
+                <label>Persona Name:</label>
+                <input type="text" name="persona_name" placeholder="e.g., news_anchor" value="news_anchor">
+                
+                <label>Type:</label>
+                <select name="persona_type">
+                    <option value="tts">TTS Voice</option>
+                    <option value="recorded">Recorded Human</option>
+                </select>
+                
+                <label>Voice Model (for TTS):</label>
+                <input type="text" name="voice_model" placeholder="e.g., pt-br_leticia-f123" value="pt-br_leticia-f123">
+                
+                <label>Default Panning (-1.0 to 1.0):</label>
+                <input type="range" name="default_pan" min="-1" max="1" step="0.1" value="0">
+                <span id="pan-value">0.0</span>
+                
+                <label>EQ Profile:</label>
+                <select name="eq_profile">
+                    <option value="radio_news">Radio News</option>
+                    <option value="warm_podcast">Warm Podcast</option>
+                    <option value="telephone">Telephone</option>
+                </select>
+                
+                <label>Reverb Preset:</label>
+                <select name="reverb_preset">
+                    <option value="news_studio">News Studio</option>
+                    <option value="intimate_room">Intimate Room</option>
+                    <option value="outside">Outside</option>
+                </select>
+                
+                <label>Identifier SFX:</label>
+                <input type="text" name="identifier_sfx" placeholder="assets/sfx/news_sting.wav" value="assets/sfx/news_sting.wav">
+                
+                <label>Texture Layer:</label>
+                <input type="text" name="texture_layer" placeholder="assets/ambience/radio_studio.wav" value="assets/ambience/radio_studio.wav">
+                
+                <button class="remove-btn" onclick="removePersona(this)">Remove Persona</button>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="addPersona()">+ Add Another Persona</button>
+        <button onclick="savePersonas()">💾 Save Vocal Personas</button>
+        <button onclick="location.href='index.html'">← Back to Dashboard</button>
+
+        <div id="output" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; display: none;">
+            <h3>Generated YAML:</h3>
+            <pre id="yaml-output"></pre>
+            <button onclick="downloadYAML('vocal_personas.yml', document.getElementById('yaml-output').innerText)">
+                📥 Download YAML File
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let personaCount = 1;
+        
+        function updatePanValue(slider) {
+            slider.nextElementSibling.textContent = slider.value;
+        }
+        
+        function addPersona() {
+            personaCount++;
+            const container = document.getElementById('personas-container');
+            const newPersona = container.firstElementChild.cloneNode(true);
+            
+            // Clear values
+            newPersona.querySelector('h3').textContent = `Persona #${personaCount}`;
+            newPersona.querySelector('[name="persona_name"]').value = '';
+            newPersona.querySelector('[name="voice_model"]').value = '';
+            newPersona.querySelector('[name="default_pan"]').value = '0';
+            newPersona.querySelector('[name="default_pan"]').nextElementSibling.textContent = '0';
+            
+            container.appendChild(newPersona);
+        }
+        
+        function removePersona(button) {
+            if (document.querySelectorAll('.persona').length > 1) {
+                button.parentElement.remove();
+            }
+        }
+        
+        function savePersonas() {
+            const personas = [];
+            document.querySelectorAll('.persona').forEach(personaDiv => {
+                const persona = {
+                    name: personaDiv.querySelector('[name="persona_name"]').value,
+                    type: personaDiv.querySelector('[name="persona_type"]').value,
+                    voice_model: personaDiv.querySelector('[name="voice_model"]').value,
+                    default_pan: parseFloat(personaDiv.querySelector('[name="default_pan"]').value),
+                    eq_profile: personaDiv.querySelector('[name="eq_profile"]').value,
+                    reverb_preset: personaDiv.querySelector('[name="reverb_preset"]').value,
+                    identifier_sfx: personaDiv.querySelector('[name="identifier_sfx"]').value,
+                    texture_layer: personaDiv.querySelector('[name="texture_layer"]').value
+                };
+                personas.push(persona);
+            });
+            
+            // Convert to YAML
+            let yaml = "personas:\n";
+            personas.forEach(p => {
+                yaml += `  ${p.name}:\n` +
+                       `    type: "${p.type}"\n` +
+                       `    voice_model: "${p.voice_model}"\n` +
+                       `    default_pan: ${p.default_pan}\n` +
+                       `    eq_profile: "${p.eq_profile}"\n` +
+                       `    reverb_preset: "${p.reverb_preset}"\n` +
+                       `    identifier_sfx: "${p.identifier_sfx}"\n` +
+                       `    texture_layer: "${p.texture_layer}"\n\n`;
+            });
+            
+            document.getElementById('yaml-output').textContent = yaml;
+            document.getElementById('output').style.display = 'block';
+        }
+        
+        function downloadYAML(filename, content) {
+            const blob = new Blob([content], { type: 'application/yaml' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+    </script>
+</body>
+</html>

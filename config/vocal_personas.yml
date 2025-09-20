@@ -1,0 +1,80 @@
+personas:
+  # Persona 1: The AI News Anchor (Default)
+  news_anchor:
+    type: "tts"
+    voice_model: "pt-br_leticia-f123"  # RHVoice model
+    # voice_model: "tts_models/multilingual/multi-dataset/xtts_v2" # Coqui model
+    default_pan: 0.0  # Center
+    eq_profile: "radio_news"
+    reverb_preset: "news_studio"
+    compression: 
+      threshold: -20.0
+      ratio: 4.0
+    spatial_position:
+      width: 0.7
+      depth: 0.8  # Foreground
+    identifier_sfx: "assets/sfx/news_sting_short.wav"
+    texture_layer: "assets/ambience/radio_studio_hum.wav"
+
+  # Persona 2: The Human Host (You)
+  human_host:
+    type: "recorded"
+    file_pattern: "recordings/host_{segment_id}.wav"
+    default_pan: -0.3  # Slightly left
+    eq_profile: "warm_podcast"
+    reverb_preset: "intimate_room"
+    compression:
+      threshold: -15.0
+      ratio: 3.0
+    spatial_position:
+      width: 0.4  # More focused
+      depth: 0.9   # Slightly more foreground
+    identifier_sfx: "assets/sfx/friendly_chime.wav"
+    texture_layer: "assets/ambience/cozy_room.wav"
+
+  # Persona 3: The AI Field Reporter
+  field_reporter:
+    type: "tts"
+    voice_model: "pt-br_raul"  # Different TTS voice
+    default_pan: 0.4  # Slightly right
+    eq_profile: "telephone"
+    reverb_preset: "outside"
+    compression:
+      threshold: -12.0
+      ratio: 6.0  # More aggressive compression
+    spatial_position:
+      width: 0.3
+      depth: 0.6  # More distant
+    identifier_sfx: "assets/sfx/radio_static.wav"
+    texture_layer: "assets/ambience/city_street.wav"
+
+eq_profiles:
+  radio_news:
+    - { type: "hpf", freq: 120, gain_db: 0 }
+    - { type: "lpf", freq: 6000, gain_db: 0 }
+    - { type: "peak", freq: 2000, gain_db: 3 }
+  
+  warm_podcast:
+    - { type: "hpf", freq: 80, gain_db: 0 }
+    - { type: "peak", freq: 120, gain_db: 2 }
+    - { type: "peak", freq: 2500, gain_db: 1 }
+  
+  telephone:
+    - { type: "hpf", freq: 400, gain_db: 0 }
+    - { type: "lpf", freq: 2800, gain_db: 0 }
+
+reverb_presets:
+  news_studio:
+    impulse_response: "assets/ir/news_studio.wav"
+    mix: 0.25
+    pre_delay: 20
+    
+  intimate_room:
+    impulse_response: "assets/ir/small_room.wav"
+    mix: 0.35
+    pre_delay: 15
+    
+  outside:
+    impulse_response: "assets/ir/outside.wav"
+    mix: 0.15
+    pre_delay: 50

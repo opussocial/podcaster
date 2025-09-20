@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segment Identities Builder</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; }
+        .segment { border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        .add-btn { background: #27ae60; margin-top: 15px; }
+        .remove-btn { background: #e74c3c; margin-left: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Segment Identities Builder</h1>
+        <p>Create unique sonic branding for each segment type</p>
+
+        <div id="segments-container">
+            <div class="segment">
+                <h3>Segment #1</h3>
+                <label>Segment Name:</label>
+                <input type="text" name="segment_name" placeholder="e.g., news_bulletin" value="news_bulletin">
+                
+                <div class="grid">
+                    <div>
+                        <h4>Music</h4>
+                        <label>Music File:</label>
+                        <input type="text" name="music_file" placeholder="assets/music/news_theme.wav" value="assets/music/news_theme.wav">
+                        
+                        <label>Music Gain (dB):</label>
+                        <input type="number" name="music_gain" value="-18" step="1">
+                    </div>
+                    
+                    <div>
+                        <h4>Soundscape</h4>
+                        <label>Ambience File:</label>
+                        <input type="text" name="soundscape_file" placeholder="assets/ambience/newsroom.wav" value="assets/ambience/newsroom.wav">
+                        
+                        <label>Ambience Gain (dB):</label>
+                        <input type="number" name="soundscape_gain" value="-32" step="1">
+                    </div>
+                </div>
+                
+                <div class="grid">
+                    <div>
+                        <h4>Transition In</h4>
+                        <label>SFX File:</label>
+                        <input type="text" name="transition_in_file" placeholder="assets/sfx/news_impact.wav" value="assets/sfx/news_impact.wav">
+                        
+                        <label>SFX Gain (dB):</label>
+                        <input type="number" name="transition_in_gain" value="-10" step="1">
+                    </div>
+                    
+                    <div>
+                        <h4>Transition Out</h4>
+                        <label>SFX File:</label>
+                        <input type="text" name="transition_out_file" placeholder="assets/sfx/news_swipe.wav" value="assets/sfx/news_swipe.wav">
+                        
+                        <label>SFX Gain (dB):</label>
+                        <input type="number" name="transition_out_gain" value="-12" step="1">
+                    </div>
+                </div>
+                
+                <label>Musical Characteristics:</label>
+                <textarea name="characteristics" placeholder="staccato strings, pulsing synths, urgent tempo">staccato strings, pulsing synths, urgent tempo</textarea>
+                
+                <button class="remove-btn" onclick="removeSegment(this)">Remove Segment</button>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="addSegment()">+ Add Another Segment</button>
+        <button onclick="saveSegments()">💾 Save Segment Identities</button>
+        <button onclick="location.href='index.html'">← Back to Dashboard</button>
+
+        <div id="output" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; display: none;">
+            <h3>Generated YAML:</h3>
+            <pre id="yaml-output"></pre>
+            <button onclick="downloadYAML('segment_identities.yml', document.getElementById('yaml-output').innerText)">
+                📥 Download YAML File
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let segmentCount = 1;
+        
+        function addSegment() {
+            segmentCount++;
+            const container = document.getElementById('segments-container');
+            const newSegment = container.firstElementChild.cloneNode(true);
+            
+            // Clear values
+            newSegment.querySelector('h3').textContent = `Segment #${segmentCount}`;
+            newSegment.querySelector('[name="segment_name"]').value = '';
+            newSegment.querySelector('[name="music_file"]').value = '';
+            newSegment.querySelector('[name="soundscape_file"]').value = '';
+            newSegment.querySelector('[name="transition_in_file"]').value = '';
+            newSegment.querySelector('[name="transition_out_file"]').value = '';
+            newSegment.querySelector('[name="characteristics"]').value = '';
+            
+            container.appendChild(newSegment);
+        }
+        
+        function removeSegment(button) {
+            if (document.querySelectorAll('.segment').length > 1) {
+                button.parentElement.remove();
+            }
+        }
+        
+        function saveSegments() {
+            const segments = [];
+            document.querySelectorAll('.segment').forEach(segmentDiv => {
+                const segment = {
+                    name: segmentDiv.querySelector('[name="segment_name"]').value,
+                    music: {
+                        file: segmentDiv.querySelector('[name="music_file"]').value,
+                        gain: parseInt(segmentDiv.querySelector('[name="music_gain"]').value)
+                    },
+                    soundscape: {
+                        file: segmentDiv.querySelector('[name="soundscape_file"]').value,
+                        gain: parseInt(segmentDiv.querySelector('[name="soundscape_gain"]').value)
+                    },
+                    transition_in: {
+                        file: segmentDiv.querySelector('[name="transition_in_file"]').value,
+                        gain: parseInt(segmentDiv.querySelector('[name="transition_in_gain"]').value)
+                    },
+                    transition_out: {
+                        file: segmentDiv.querySelector('[name="transition_out_file"]').value,
+                        gain: parseInt(segmentDiv.querySelector('[name="transition_out_gain"]').value)
+                    },
+                    characteristics: segmentDiv.querySelector('[name="characteristics"]').value.split(',')
+                };
+                segments.push(segment);
+            });
+            
+            // Convert to YAML
+            let yaml = "segments:\n";
+            segments.forEach(s => {
+                yaml += `  ${s.name}:\n` +
+                       `    music:\n` +
+                       `      file: "${s.music.file}"\n` +
+                       `      gain: ${s.music.gain}\n` +
+                       `      characteristics: [${s.characteristics.map(c => `"${c.trim()}"`).join(', ')}]\n` +
+                       `    soundscape:\n` +
+                       `      file: "${s.soundscape.file}"\n` +
+                       `      gain: ${s.soundscape.gain}\n` +
+                       `      loop: true\n` +
+                       `    transition_in:\n` +
+                       `      file: "${s.transition_in.file}"\n` +
+                       `      gain: ${s.transition_in.gain}\n` +
+                       `      placement: "pre-segment"\n` +
+                       `    transition_out:\n` +
+                       `      file: "${s.transition_out.file}"\n` +
+                       `      gain: ${s.transition_out.gain}\n` +
+                       `      placement: "post-segment"\n\n`;
+            });
+            
+            document.getElementById('yaml-output').textContent = yaml;
+            document.getElementById('output').style.display = 'block';
+        }
+        
+        function downloadYAML(filename, content) {
+            const blob = new Blob([content], { type: 'application/yaml' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+    </script>
+</body>
+</html>

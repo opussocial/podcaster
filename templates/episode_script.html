@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Episode Script Builder</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; }
+        .segment { border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #3498db; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        .add-btn { background: #27ae60; margin: 10px 0; }
+        .remove-btn { background: #e74c3c; margin-left: 10px; }
+        .segment-type { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Episode Script Builder</h1>
+        <p>Build your podcast episode structure with timing and segments</p>
+
+        <div>
+            <label>Episode Title:</label>
+            <input type="text" id="episode_title" placeholder="The Daily Update - Episode 1" value="The Daily Update - Episode 1">
+            
+            <label>Output Directory:</label>
+            <input type="text" id="output_dir" placeholder="output/" value="output/">
+        </div>
+
+        <h3>Episode Structure:</h3>
+        <div id="script-container">
+            <div class="segment">
+                <label>Segment Type:</label>
+                <select name="segment_type" onchange="showSegmentFields(this)">
+                    <option value="opener">Show Opener</option>
+                    <option value="segment_intro">Segment Introduction</option>
+                    <option value="vocal">Vocal Segment</option>
+                    <option value="transition">Transition</option>
+                    <option value="closer">Show Closer</option>
+                </select>
+
+                <div class="segment-type" id="opener-fields">
+                    <label>Music File:</label>
+                    <input type="text" name="music_file" placeholder="assets/music/main_theme.wav" value="assets/music/main_theme.wav">
+                    
+                    <label>Duration (ms):</label>
+                    <input type="number" name="duration" value="10000">
+                </div>
+
+                <div class="segment-type" id="vocal-fields">
+                    <label>Persona:</label>
+                    <select name="persona">
+                        <option value="news_anchor">News Anchor</option>
+                        <option value="human_host">Human Host</option>
+                        <option value="field_reporter">Field Reporter</option>
+                    </select>
+                    
+                    <label>Segment Identity:</label>
+                    <select name="segment_identity">
+                        <option value="news_bulletin">News Bulletin</option>
+                        <option value="tech_talk">Tech Talk</option>
+                        <option value="culture_corner">Culture Corner</option>
+                    </select>
+                    
+                    <label>Text Content:</label>
+                    <textarea name="text" rows="4" placeholder="Enter your script here...">Welcome to today's show!</textarea>
+                    
+                    <label>Output Filename:</label>
+                    <input type="text" name="output_file" placeholder="01_intro.wav" value="01_intro.wav">
+                </div>
+
+                <button class="remove-btn" onclick="removeSegment(this)">Remove</button>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="addSegment()">+ Add Segment</button>
+        <button onclick="generateScript()">💾 Generate Script YAML</button>
+        <button onclick="location.href='index.html'">← Back to Dashboard</button>
+
+        <div id="output" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px; display: none;">
+            <h3>Generated YAML:</h3>
+            <pre id="yaml-output"></pre>
+            <button onclick="downloadYAML('episode_script.yml', document.getElementById('yaml-output').innerText)">
+                📥 Download YAML File
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function showSegmentFields(select) {
+            const segmentDiv = select.parentElement;
+            segmentDiv.querySelectorAll('.segment-type').forEach(div => {
+                div.style.display = 'none';
+            });
+            segmentDiv.querySelector(`#${select.value}-fields`).style.display = 'block';
+        }
+        
+        function addSegment() {
+            const container = document.getElementById('script-container');
+            const newSegment = container.firstElementChild.cloneNode(true);
+            
+            // Clear values
+            newSegment.querySelector('[name="segment_type"]').value = 'opener';
+            newSegment.querySelectorAll('input, textarea').forEach(input => {
+                if (input.name !== 'segment_type') input.value = '';
+            });
+            showSegmentFields(newSegment.querySelector('[name="segment_type"]'));
+            
+            container.appendChild(newSegment);
+        }
+        
+        function removeSegment(button) {
+            if (document.querySelectorAll('.segment').length > 1) {
+                button.parentElement.remove();
+            }
+        }
+        
+        function generateScript() {
+            const segments = [];
+            document.querySelectorAll('.segment').forEach(segmentDiv => {
+                const type = segmentDiv.querySelector('[name="segment_type"]').value;
+                let segmentData = { type: type };
+                
+                const fields = segmentDiv.querySelector(`#${type}-fields`);
+                if (fields) {
+                    fields.querySelectorAll('input, select, textarea').forEach(field => {
+                        if (field.value) {
+                            const name = field.name;
+                            segmentData[name] = field.value;
+                        }
+                    });
+                }
+                
+                segments.push(segmentData);
+            });
+            
+            const yaml = 
+`metadata:
+  title: "${document.getElementById('episode_title').value}"
+  output_dir: "${document.getElementById('output_dir').value}"
+
+segments:
+${segments.map(s => `  - ${JSON.stringify(s).replace(/"/g, '')}`).join('\n')}`;
+            
+            document.getElementById('yaml-output').textContent = yaml;
+            document.getElementById('output').style.display = 'block';
+        }
+        
+        function downloadYAML(filename, content) {
+            const blob = new Blob([content], { type: 'application/yaml' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+        
+        // Initialize first segment
+        document.querySelectorAll('.segment').forEach(seg => {
+            showSegmentFields(seg.querySelector('[name="segment_type"]'));
+        });
+    </script>
+</body>
+</html>
